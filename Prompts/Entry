@@ -1,0 +1,16 @@
+Please provide following details
+{
+  "stock_metadata": {
+    "symbol": "",
+    "rs_ratting": 0,
+    "industry_rank_1M": 0
+  },
+  "portfolio_context": {
+    "current_active_positions_count": 1,
+    "total_portfolio_size_rs": 200000,
+    "available_portfolio_cash_rs": 182000
+  },
+  "stock_source_data": {
+    "raw_ohlcv_and_financial_sources": "take required data from sources provide. alway use latest data and do not invent information. calculate EMA's"
+  }
+}
