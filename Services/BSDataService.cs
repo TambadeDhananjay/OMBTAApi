@@ -103,7 +103,7 @@ public class BSDataService : IBSDataService
             () => $"{_config.BSBaseUrl.TrimEnd('/')}/v1/stocks/{Uri.EscapeDataString(symbol)}/prices?page={page}&page_size={pageSize}");
     }
 
-    [Description("Get Valuation/profitability ratios for a ticker (P/E, P/B, ROE, ROCE, dividend yield, market cap, book value, 52-week high/low). Computed on read from the latest price and the latest annual financial statement.")]
+    [Description("Get Valuation/profitability ratios for a ticker (Price to Earning, Price to Book, ROE, ROCE, dividend yield, market cap, book value, 52-week high/low). Computed on read from the latest price and the latest annual financial statement.")]
     public async Task<StockApiResponse> GetRatios(
         [Description("The stock ticker symbol to retrieve valuation and profitability ratios for.")] string symbol)
     {

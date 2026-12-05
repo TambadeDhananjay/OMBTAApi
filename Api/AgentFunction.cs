@@ -24,6 +24,17 @@ public class AgentFunction
         _logger.LogInformation("Called Agent Function.");
 
         var response = await _agentHelper.ConversationalAgent();
+        if (string.IsNullOrWhiteSpace(response))
+        {
+            _logger.LogWarning("The agent completed without producing a text response.");
+            return new ContentResult
+            {
+                Content = "The AI agent completed without producing a text response. Check the model and tool logs, then retry.",
+                ContentType = "text/plain",
+                StatusCode = StatusCodes.Status502BadGateway
+            };
+        }
+
         return new ContentResult
         {
             Content = response,
