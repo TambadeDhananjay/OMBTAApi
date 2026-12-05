@@ -24,14 +24,11 @@ public class TestFunction
         _logger.LogInformation("called Test function.");
 
         var response = await _BSDataService.GetStockDetail("ACUTAAS");
-        var content = await response.Content.ReadAsStringAsync();
-        var contentType = response.Content.Headers.ContentType?.ToString() ?? "application/json";
-
         return new ContentResult
         {
-            Content = content,
-            ContentType = contentType,
-            StatusCode = (int)response.StatusCode
+            Content = response.Body,
+            ContentType = response.ContentType,
+            StatusCode = response.StatusCode
         };
     }
 }

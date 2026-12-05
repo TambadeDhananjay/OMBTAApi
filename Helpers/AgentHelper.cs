@@ -15,20 +15,11 @@ public class AgentHelper : IAgentHelper
         _agent = agent;
     }
 
-    public async Task<string> SimpleAgent()
-    {
-        // Run the agent
-        AgentResponse response = await _agent.RunAsync(
-            "Write a short story about a haunted house with a character named Lucia.");
-
-        return response.Text;
-    }
-
     public async Task<string> ConversationalAgent()
     {
         AgentSession session = await _agent.CreateSessionAsync();
         AgentResponse response = await _agent.RunAsync(
-            "Hello! Please remember that my name is Lucia.",
+            "what is latest EOD price of ACUTAAS stock",
             session);
 
         return response.Text;

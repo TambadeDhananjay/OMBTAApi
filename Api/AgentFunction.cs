@@ -23,7 +23,7 @@ public class AgentFunction
     {
         _logger.LogInformation("Called Agent Function.");
 
-        var response = await _agentHelper.SimpleAgent();
+        var response = await _agentHelper.ConversationalAgent();
         return new ContentResult
         {
             Content = response,

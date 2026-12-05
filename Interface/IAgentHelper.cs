@@ -1,5 +1,5 @@
 public interface IAgentHelper
 {
-    public Task<string> SimpleAgent();
+    public Task<string> ConversationalAgent();
     
 }
