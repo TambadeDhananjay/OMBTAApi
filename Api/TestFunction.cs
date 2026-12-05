@@ -21,7 +21,7 @@ public class TestFunction
     [Function("TestFunction")]
     public async Task<IActionResult> Run([HttpTrigger(AuthorizationLevel.Function, "get", "post")] HttpRequest req)
     {
-        _logger.LogInformation("C# HTTP trigger function processed a request.");
+        _logger.LogInformation("called Test function.");
 
         var response = await _BSDataService.GetStockDetail("ACUTAAS");
         var content = await response.Content.ReadAsStringAsync();

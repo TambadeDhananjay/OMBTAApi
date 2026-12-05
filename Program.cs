@@ -1,5 +1,4 @@
 using Microsoft.Extensions.Configuration;
-using OMBTAApi.Configuration;
 using Microsoft.Azure.Functions.Worker.Builder;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Caching.Distributed;
@@ -7,6 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using OllamaSharp;
+using Microsoft.Agents.AI;
+using OMBTAApi.Configuration;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
@@ -16,8 +17,10 @@ builder.Configuration
 
 var configSettings = ConfigSettings.Load(builder.Configuration);
 builder.Services.AddSingleton(configSettings);
+builder.Services.AddSingleton<IAgentHelper, AgentHelper>();
 builder.Services.AddHttpClient<IBSDataService, BSDataService>();
 builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSingleton<CacheHelper>();
 
 using var chatHttpClient = new HttpClient
 {
@@ -45,8 +48,36 @@ builder.Services.AddChatClient(services =>
         .UseDistributedCache(cache)                             // Add caching (can use redish cache as well)
         .UseFunctionInvocation()                                // Add function calling
         .UseLogging(loggerFactory)                              // Add simple logging
-        .UseOpenTelemetry(sourceName: "GenAi ChatApp")          // Add telemetry
+        .UseOpenTelemetry(sourceName: "OMBTAChatApp")           // Add telemetry
         .Build(services);                                       // Create the final client
+});
+
+// Register the AI Agent
+builder.Services.AddSingleton<AIAgent>(services =>
+{
+    var chatClient = services.GetRequiredService<IChatClient>();
+    var bsDataService = services.GetRequiredService<IBSDataService>();
+
+    return chatClient.AsAIAgent(
+        name: "TAAgent",
+        instructions: "You are world class technical analysta and swing trader in indian equity market.",
+        tools:
+        [
+            AIFunctionFactory.Create(bsDataService.GetStockDetail),
+            AIFunctionFactory.Create(bsDataService.GetStockPrices),
+            AIFunctionFactory.Create(bsDataService.GetRatios),
+            AIFunctionFactory.Create(bsDataService.GetTechnicalIndicators),
+            AIFunctionFactory.Create(bsDataService.GetShareholdingpattern),
+            AIFunctionFactory.Create(bsDataService.GetFinancialData),
+            AIFunctionFactory.Create(bsDataService.GetMfHoldings),
+            AIFunctionFactory.Create(bsDataService.GetMarketFIIDIIDailyActvity),
+            AIFunctionFactory.Create(bsDataService.GetStockBulkDeals),
+            AIFunctionFactory.Create(bsDataService.GetStockBlockDeals),
+            AIFunctionFactory.Create(bsDataService.GetStockInsiderTrade)
+        ])
+        .AsBuilder()
+        .UseOpenTelemetry(sourceName: "OMBTAChatApp")
+        .Build();
 });
 
 builder.ConfigureFunctionsWebApplication();
